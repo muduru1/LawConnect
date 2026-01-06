@@ -5,76 +5,167 @@ import { toast } from "react-toastify";
 import axios from "axios";
 
 
+// const AddLawyer = () => {
+//   const [lawImg, setLawImg] = useState(false);
+//   const [name, setName] = useState("");
+//   const [email, setEmail] = useState("");
+//   const [password, setPassword] = useState("");
+//   const [experience, setExperience] = useState("1 Year");
+//   const [fees, setFees] = useState("");
+//   const [about, setAbout] = useState("");
+//   const [practice, setPractice] = useState("Property Law");
+//   const [degree, setDegree] = useState("");
+//   const [address1, setAddress1] = useState("");
+//   const [address2, setAddress2] = useState("");
+
+//   // const {backendUrl, aToken} = useContext(AdminContext);
+
+
+// // const AddLawyer = () => {
+
+//   const backendUrl = import.meta.env.VITE_BACKEND_URL;
+
+
+
+
+
+// import { useState } from "react";
+
 const AddLawyer = () => {
-  const [lawImg, setLawImg] = useState(false);
+  const backendUrl = import.meta.env.VITE_BACKEND_URL;
+  
+  // ✅ IMAGE STATE (THIS WAS MISSING)
+  const [image, setImage] = useState(null);
+  
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [experience, setExperience] = useState("1 Year");
+  const [experience, setExperience] = useState("");
   const [fees, setFees] = useState("");
   const [about, setAbout] = useState("");
-  const [practice, setPractice] = useState("Property Law");
+  const [practice, setPractice] = useState("");
   const [degree, setDegree] = useState("");
   const [address1, setAddress1] = useState("");
   const [address2, setAddress2] = useState("");
+  
+    // ✅ DEFINE ADMIN TOKEN HERE
+    const adminToken = localStorage.getItem("adminToken");
 
-  const {backendUrl, aToken} = useContext(AdminContext);
 
-  const onSubmitHandler = async (event) => {
-    event.preventDefault(); //dosent reload the web page
 
-    try {
-      if (!lawImg) {
-        return toast.error("Lawyer Image is required");
-    } 
+  // your useState hooks...
 
-    const formData = new FormData();
-    formData.append("image", lawImg);
-    formData.append("name", name);
-    formData.append("email", email);
-    formData.append("password", password);
-    formData.append("experience", experience);
-    formData.append("fees", Number(fees));
-    formData.append("about", about);
-    formData.append("practice", practice);
-    formData.append("degree", degree);
-    formData.append("address", JSON.stringify({line1:address1,line2:address2}));
+  
+//   const onSubmitHandler = async (event) => {
+//     event.preventDefault(); //dosent reload the web page
 
-    // Console Log formData
-    formData.forEach((value, key) => {
-      console.log(`${key}: ${value}`);
-    })
+//     try {
+//       if (!lawImg) {
+//         return toast.error("Lawyer Image is required");
+//     } 
 
-   const { data } = await axios.post(
-  backendUrl + "/api/admin/add-lawyer",
-  formData,
-  {
-    headers: {
-      atoken: aToken, // ✅ lowercase (important)
-    },
+//     const formData = new FormData();
+//     formData.append("image", lawImg);
+//     formData.append("name", name);
+//     formData.append("email", email);
+//     formData.append("password", password);
+//     formData.append("experience", experience);
+//     formData.append("fees", Number(fees));
+//     formData.append("about", about);
+//     formData.append("practice", practice);
+//     formData.append("degree", degree);
+//     formData.append("address", JSON.stringify({line1:address1,line2:address2}));
+
+//     // Console Log formData
+//     formData.forEach((value, key) => {
+//       console.log(`${key}: ${value}`);
+//     })
+
+//    const { data } = await axios.post(
+//   backendUrl + "/api/admin/add-lawyer",
+//   formData,
+//   {
+//     headers: {
+//       atoken: aToken, // ✅ lowercase (important)
+//     },
+//   }
+// );
+const onSubmitHandler = async (e) => {
+  e.preventDefault();
+
+  const adminToken = localStorage.getItem("adminToken");
+  console.log("ADMIN TOKEN:", adminToken);
+  console.log("IMAGE:", image);
+
+  if (!adminToken) {
+    alert("Admin not logged in");
+    return;
   }
-);
 
+  if (!image) {
+    alert("Please select an image");
+    return;
+  }
+
+  const formData = new FormData();
+  formData.append("image", image);
+  formData.append("name", name);
+  formData.append("email", email);
+  formData.append("password", password);
+  formData.append("experience", experience);
+  formData.append("fees", fees);
+  formData.append("about", about);
+  formData.append("practice", practice);
+  formData.append("degree", degree);
+  formData.append(
+    "address",
+    JSON.stringify({
+      line1: address1,
+      line2: address2,
+    })
+  );
+
+  try {
+    const { data } = await axios.post(
+      `${backendUrl}/api/admin/add-lawyer`,
+      formData,
+      {
+        headers: {
+          Authorization: `Bearer ${adminToken}`,
+        },
+      }
+    );
 
     if (data.success) {
-      toast.success(data.message);
-      setLawImg(false);
-      setName("");
-      setEmail("");
-      setPassword("");
-      setFees("");
-      setAbout("");
-      setDegree("");
-      setAddress1("");
-      setAddress2("");
+      alert("Lawyer added successfully");
     } else {
-      toast.error(data.message);
+      alert(data.message);
     }
-  }catch (error) {
-      toast.error(error.message)
-      console.log(error)
-    }
-  };
+  } catch (error) {
+    console.error(error);
+    alert(error.response?.data?.message || error.message);
+  }
+};
+
+  //   if (data.success) {
+  //     toast.success(data.message);
+  //     setLawImg(false);
+  //     setName("");
+  //     setEmail("");
+  //     setPassword("");
+  //     setFees("");
+  //     setAbout("");
+  //     setDegree("");
+  //     setAddress1("");
+  //     setAddress2("");
+  //   } else {
+  //     toast.error(data.message);
+  //   }
+  // }catch (error) {
+  //     toast.error(error.message)
+  //     console.log(error)
+  //   }
+  // };
 
   return (
     <form onSubmit={onSubmitHandler} className="m-5 w-full">
@@ -84,16 +175,21 @@ const AddLawyer = () => {
           <label htmlFor="law-img">
             <img
               className="w-16 bg-gray-100 rounded-full cursor-pointer"
-              src={lawImg ? URL.createObjectURL(lawImg) : assets.upload_area}
+              src={image ? URL.createObjectURL(image) : assets.upload_area}
               alt=""
             />
           </label>
-          <input
+          {/* <input
             onChange={(e) => setLawImg(e.target.files[0])}
             type="file"
             id="law-img"
             hidden
-          />
+          /> */}
+          <input
+  type="file"
+  accept="image/*"
+  onChange={(e) => setImage(e.target.files[0])}
+/>
           <p>
             Upload Lawyer <br /> Image
           </p>

@@ -543,15 +543,102 @@ const loginAdmin = async (req, res) => {
 /* ===============================
    ADD LAWYER
 ================================ */
+// const addlawyer = async (req, res) => {
+//   try {
+//     console.log("BODY:", req.body);
+//     console.log("FILE:", req.file);
+
+//     if (!req.file) {
+//       return res.status(400).json({
+//         success: false,
+//         message: "Lawyer image is required",
+//       });
+//     }
+
+//     const {
+//       name,
+//       email,
+//       password,
+//       experience,
+//       fees,
+//       about,
+//       practice,
+//       degree,
+//       address,
+//     } = req.body;
+
+//     if (
+//       !name ||
+//       !email ||
+//       !password ||
+//       !experience ||
+//       !fees ||
+//       !about ||
+//       !practice ||
+//       !degree ||
+//       !address
+//     ) {
+//       return res.status(400).json({
+//         success: false,
+//         message: "All fields are required",
+//       });
+//     }
+
+//     // Check if lawyer already exists
+//     const existingLawyer = await lawyerModel.findOne({ email });
+//     if (existingLawyer) {
+//       return res.status(400).json({
+//         success: false,
+//         message: "Lawyer already exists",
+//       });
+//     }
+
+//     // Hash password
+//     const salt = await bcrypt.genSalt(10);
+//     const hashedPassword = await bcrypt.hash(password, salt);
+
+//     const lawyerData = {
+//       name,
+//       email,
+//       password: hashedPassword,
+//       image: req.file.path, // ✅ Cloudinary URL
+//       practice,
+//       degree,
+//       experience,
+//       about,
+//       fees: Number(fees),
+//       address: JSON.parse(address),
+//       date: Date.now(),
+//     };
+
+//     await lawyerModel.create(lawyerData);
+
+//     res.json({
+//       success: true,
+//       message: "Lawyer added successfully",
+//     });
+//   } catch (error) {
+//     console.error("ADD LAWYER ERROR:", error);
+//     res.status(500).json({
+//       success: false,
+//       message: error.message,
+//     });
+//   }
+// };
+
+// backend/controllers/adminController.js
+// const lawyerModel = require("../models/lawyerModel");
+const cloudinary = require("../config/cloudinary");
+
 const addlawyer = async (req, res) => {
   try {
-    console.log("BODY:", req.body);
     console.log("FILE:", req.file);
+    console.log("BODY:", req.body);
 
     if (!req.file) {
       return res.status(400).json({
         success: false,
-        message: "Lawyer image is required",
+        message: "Image is required",
       });
     }
 
@@ -584,47 +671,64 @@ const addlawyer = async (req, res) => {
       });
     }
 
-    // Check if lawyer already exists
-    const existingLawyer = await lawyerModel.findOne({ email });
-    if (existingLawyer) {
+    const exists = await lawyerModel.findOne({ email });
+    if (exists) {
       return res.status(400).json({
         success: false,
         message: "Lawyer already exists",
       });
     }
 
-    // Hash password
-    const salt = await bcrypt.genSalt(10);
-    const hashedPassword = await bcrypt.hash(password, salt);
+    // ✅ HASH PASSWORD (ONLY FIX ADDED)
+    const hashedPassword = await bcrypt.hash(password, 10);
 
-    const lawyerData = {
+    // ✅ Upload to Cloudinary MANUALLY
+    const uploadResult = await cloudinary.uploader.upload(
+      `data:${req.file.mimetype};base64,${req.file.buffer.toString("base64")}`,
+      {
+        folder: "law-connect/lawyers",
+      }
+    );
+
+    const parsedAddress =
+      typeof address === "string" ? JSON.parse(address) : address;
+
+    const lawyer = await lawyerModel.create({
       name,
       email,
-      password: hashedPassword,
-      image: req.file.path, // ✅ Cloudinary URL
+      password: hashedPassword, // ✅ FIXED
+      experience,
+      fees,
+      about,
       practice,
       degree,
-      experience,
-      about,
-      fees: Number(fees),
-      address: JSON.parse(address),
+      address: parsedAddress,
+      image: {
+        url: uploadResult.secure_url,
+        public_id: uploadResult.public_id,
+      },
       date: Date.now(),
-    };
+    });
 
-    await lawyerModel.create(lawyerData);
-
-    res.json({
+    return res.status(201).json({
       success: true,
-      message: "Lawyer added successfully",
+      message: "Lawyer added successfully",git
+      lawyer,
     });
   } catch (error) {
     console.error("ADD LAWYER ERROR:", error);
-    res.status(500).json({
+    return res.status(500).json({
       success: false,
       message: error.message,
     });
   }
 };
+
+
+// module.exports = { addlawyer };
+
+
+
 
 /* ===============================
    GET ALL LAWYERS

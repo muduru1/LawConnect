@@ -33,7 +33,41 @@
 
 
 
-// backend/routes/adminRoute.js
+// // backend/routes/adminRoute.js
+// const express = require("express");
+// const {
+//   addlawyer,
+//   allLawyers,
+//   loginAdmin,
+//   appointmentsAdmin,
+//   appointmentCancel,
+//   adminDashboard,
+// } = require("../controllers/adminController");
+// const { changeAvailability } = require("../controllers/lawyerController");
+
+// const upload = require("../middlewares/multer");
+// const authAdmin = require("../middlewares/authAdmin");
+
+// const adminRouter = express.Router();
+
+// // backend/routes/adminRoute.js
+// adminRouter.post(
+//   "/add-lawyer",
+//   authAdmin,
+//   upload.single("image"),
+//   addlawyer
+// );
+
+// adminRouter.post("/change-availability", authAdmin, changeAvailability);
+// adminRouter.post("/login", loginAdmin);
+// adminRouter.post("/all-lawyers", authAdmin, allLawyers);
+// adminRouter.get("/appointments", authAdmin, appointmentsAdmin);
+// adminRouter.post("/cancel-appointment", authAdmin, appointmentCancel);
+// adminRouter.get("/dashboard", authAdmin, adminDashboard);
+
+
+// module.exports = adminRouter;
+
 const express = require("express");
 const {
   addlawyer,
@@ -44,23 +78,18 @@ const {
   adminDashboard,
 } = require("../controllers/adminController");
 
+const { changeAvailability } = require("../controllers/lawyerController");
 const upload = require("../middlewares/multer");
 const authAdmin = require("../middlewares/authAdmin");
 
 const adminRouter = express.Router();
 
-adminRouter.post(
-  "/add-lawyer",
-  authAdmin,
-  upload.single("image"), // ✅ image from FormData
-  addlawyer
-);
-
 adminRouter.post("/login", loginAdmin);
+adminRouter.post("/add-lawyer", authAdmin, upload.single("image"), addlawyer);
 adminRouter.post("/all-lawyers", authAdmin, allLawyers);
+adminRouter.post("/change-availability", authAdmin, changeAvailability);
 adminRouter.get("/appointments", authAdmin, appointmentsAdmin);
 adminRouter.post("/cancel-appointment", authAdmin, appointmentCancel);
 adminRouter.get("/dashboard", authAdmin, adminDashboard);
 
 module.exports = adminRouter;
-
